@@ -31,6 +31,7 @@ resource "aws_subnet" "public-subnet" {
 #Private Subnet
 
 resource "aws_subnet" "private-subnet" {
+  count = var.enable-private-subnet ? 1:0    
   vpc_id = aws_vpc.website-monitoring-vpc.id
   cidr_block = var.private-subnet-cidr
   availability_zone = var.az-1
@@ -56,6 +57,7 @@ resource "aws_internet_gateway" "website-monitoring-igw" {
 #Elastic IP (For NAT Gateway)
 
 resource "aws_eip" "website-monitoring-eip" {
+  count = var.enable-private-subnet ? 1:0
   domain = "vpc"
   tags = {
     Name = "Website Monitoring Elastic IP"
@@ -65,7 +67,8 @@ resource "aws_eip" "website-monitoring-eip" {
 #NAT Gateway
 
 resource "aws_nat_gateway" "website-monitoring-nat" {
-  allocation_id = aws_eip.website-monitoring-eip.id
+  count = var.enable-private-subnet ? 1:0
+  allocation_id = aws_eip.website-monitoring-eip[count.index].id
   subnet_id = aws_subnet.public-subnet.id
   tags = {
     Name = "Website Monitoring NAT Gateway"
@@ -92,9 +95,10 @@ resource "aws_route_table" "public-route-table" {
 #Private Route Table
 
 resource "aws_route_table" "private-route-table" {
+  count = var.enable-private-subnet ? 1:0
   vpc_id = aws_vpc.website-monitoring-vpc.id
   route {
-    gateway_id = aws_nat_gateway.website-monitoring-nat.id
+    gateway_id = aws_nat_gateway.website-monitoring-nat[count.index].id
     cidr_block = "0.0.0.0/0"
   }
   tags = {
@@ -116,7 +120,8 @@ resource "aws_route_table_association" "public-rt" {
 #Private Route Table Association
 
 resource "aws_route_table_association" "private-rt" {
-  route_table_id = aws_route_table.private-route-table.id
-  subnet_id = aws_subnet.private-subnet.id
+  count = var.enable-private-subnet ? 1:0
+  route_table_id = aws_route_table.private-route-table[count.index].id
+  subnet_id = aws_subnet.private-subnet[count.index].id
 }
 

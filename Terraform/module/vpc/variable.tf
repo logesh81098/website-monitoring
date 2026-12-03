@@ -13,3 +13,9 @@ variable "private-subnet-cidr" {
 variable "az-1" {
   default = "ap-south-1a"
 }
+
+variable "enable-private-subnet" {
+  default = false
+  type = bool
+  description = "Enable or Disable Private Subnet and its associated resources"
+}
