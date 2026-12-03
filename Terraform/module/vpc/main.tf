@@ -20,7 +20,7 @@ resource "aws_vpc" "website-monitoring-vpc" {
 
 resource "aws_subnet" "public-subnet" {
   vpc_id = aws_vpc.website-monitoring-vpc.id
-  cidr_block = var.vpc-cidr
+  cidr_block = var.public-subnet-cidr
   availability_zone = var.az-1
   map_public_ip_on_launch = true
   tags = {
