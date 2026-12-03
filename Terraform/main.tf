@@ -14,3 +14,11 @@ module "keypair" {
 module "iam" {
   source = "./module/iam"
 }
+
+module "ec2-instance" {
+  source = "./module/ec2-server"
+  instance-profile = module.iam.instance-profile
+  security-group = module.security-groups.security-group
+  subnet-id = module.vpc.public-subnet-id
+  key-name = module.keypair.keypair-name
+}
